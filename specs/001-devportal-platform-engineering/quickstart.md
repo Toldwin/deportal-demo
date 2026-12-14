@@ -46,11 +46,21 @@ npm run preview
 1. Sélectionner `api-encaissement` depuis `/components`.
 2. Dans `/component-cockpit`, ouvrir `Dépôt Git`, `Pipeline CI/CD`, `Logs`,
    `Métriques APM` et `TechDocs / OpenAPI` (prévisualisations).
-3. Redémarrer le rollout en DEV : observer l'état `Progressing` puis le toast.
-4. Filtrer les non-conformités sur **Bloquant**, générer une MR de correction.
-5. Créer une MR de bump sur `CVE-2026-30911` : le bouton passe à l'état créé.
+3. Filtrer les non-conformités sur **Bloquant**, générer une MR de correction.
+4. Créer une MR de bump sur `CVE-2026-30911` : le bouton passe à l'état créé.
 
-### 4. GitOps
+### 4. Statut de déploiement & environnements
+
+1. Ouvrir « Environnements » (entrée n° 5) sans sélectionner de composant : la page
+   est portée par le projet. La Section A affiche la matrice composants ×
+   environnements avec l'alerte ImagePullBackOff d'`api-reconciliation` en REC.
+2. Cliquer sur **Relancer le rollout** de cette cible : état de progression puis toast ;
+   un état dégradé persistant est signalé sans être masqué.
+3. Dans la Section B, copier une URL d'accès (toast), vérifier namespace, probes et
+   chemin du secret Vault par composant × environnement.
+4. Ouvrir les cellules Loki / Prometheus / runbook de la Section C (par composant).
+
+### 5. GitOps
 
 1. Ouvrir `/deployments` avec `paiement-core`.
 2. Sélectionner `values-prod.yaml` dans l'arborescence, puis comparer les
@@ -60,11 +70,11 @@ npm run preview
    à `Progressing` puis `Synced`.
 5. Cliquer sur **Promouvoir REC → PROD**, inspecter le diff YAML et créer la MR.
 
-### 5. Verrouillage
+### 6. Verrouillage
 
 1. Désélectionner le composant via le bouton X de la barre supérieure.
-2. Observer le cadenas et le tooltip de la sidebar, puis l'état verrouillé de
-   `/component-cockpit`.
+2. Observer le cadenas et le tooltip de la sidebar (Cockpit uniquement), puis l'état
+   verrouillé de `/component-cockpit` ; `/environments` reste accessible.
 3. Revenir sur `/components` pour sélectionner un autre composant.
 
 ## Scénarios de vérification
@@ -81,6 +91,7 @@ npm run preview
 | 8 | CVE | Compteurs et tableau cohérents ; MR simulée idempotente |
 | 9 | Chart | `v3.2.0` recommandé, YAML enrichi |
 | 10 | Promotion | Modale diff, succès MR GitOps |
+| 11 | Environnements | Matrice projet sans composant actif, alerte REC conservée, copie d'URL avec toast, probes/Vault dérivés |
 
 ## Réinitialisation
 
@@ -92,6 +103,7 @@ chose sans recharger.
 
 - **Polices non chargées** : des piles de secours système sont utilisées ;
   l'interface reste lisible hors ligne.
-- **Accès direct à `/component-cockpit`** : sans composant actif, un état
-  verrouillé s'affiche avec un CTA vers `/components`.
+- **Accès direct à `/component-cockpit`** : sans composant actif, un état verrouillé
+  s'affiche avec un CTA vers `/components`. `/environments` est accessible quelle que
+  soit la sélection (portée projet).
 - **Port occupé** : lancer `npm run dev -- --port 5174`.
