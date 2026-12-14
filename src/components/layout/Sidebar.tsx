@@ -4,6 +4,7 @@ import {
   FolderKanban,
   Gauge,
   GitBranch,
+  History,
   Lock,
   Radar,
   RotateCcw,
@@ -77,6 +78,14 @@ const navItems: NavItem[] = [
     label: 'Scoring Projet',
     short: 'Score.',
     icon: Radar,
+    locked: false,
+  },
+  {
+    to: '/activity',
+    number: '7',
+    label: 'Journal des Changements',
+    short: 'Journal',
+    icon: History,
     locked: false,
   },
 ]

@@ -1,4 +1,5 @@
 import type {
+  ActivityEvent,
   Component,
   ComponentOption,
   CreateComponentInput,
@@ -591,4 +592,167 @@ export function createComponentFromInput(
       revision: 'main@initial',
     },
   }
+}
+
+const MINUTE_MS = 60_000
+const HOUR_MS = 3_600_000
+const DAY_MS = 86_400_000
+
+export function createInitialActivityEvents(): ActivityEvent[] {
+  const now = Date.now()
+  return [
+    // Changements humains — actions réalisées depuis l'IHM du portail
+    {
+      id: 'evt-seed-h1',
+      timestamp: now - 26 * MINUTE_MS,
+      origin: 'humain',
+      kind: 'rollout',
+      title: 'Rollout REC redémarré',
+      detail:
+        'api-reconciliation · pods recréés progressivement (restartRollout)',
+      projectId: 'paiement-core',
+      componentName: 'api-reconciliation',
+    },
+    {
+      id: 'evt-seed-h2',
+      timestamp: now - 12 * MINUTE_MS,
+      origin: 'humain',
+      kind: 'gitops',
+      title: 'Synchronisation ArgoCD déclenchée',
+      detail:
+        'ihm-backoffice-clients · app unified referentiel-clients-unified',
+      projectId: 'referentiel-clients',
+      componentName: 'ihm-backoffice-clients',
+    },
+    {
+      id: 'evt-seed-h3',
+      timestamp: now - 9 * HOUR_MS,
+      origin: 'humain',
+      kind: 'conformite',
+      title: 'Merge Request !462 ouverte',
+      detail:
+        'Branche fix/gouvernance · NC K8S-LIMITS-01 sur api-encaissement',
+      projectId: 'paiement-core',
+      componentName: 'api-encaissement',
+    },
+    {
+      id: 'evt-seed-h4',
+      timestamp: now - 7 * HOUR_MS,
+      origin: 'humain',
+      kind: 'securite',
+      title: 'MR de bump !470 ouverte',
+      detail:
+        'CVE-2026-30911 · spring-security-web 6.3.1 → 6.3.5',
+      projectId: 'paiement-core',
+      componentName: 'api-encaissement',
+    },
+    {
+      id: 'evt-seed-h5',
+      timestamp: now - 3 * DAY_MS,
+      origin: 'humain',
+      kind: 'projet',
+      title: 'Provisionnement du projet referentiel-clients',
+      detail:
+        'gitlab.internal/squad-socle/referentiel-clients-infra · namespaces ns-referentiel-clients-dev/rec/prod',
+      projectId: 'referentiel-clients',
+    },
+    {
+      id: 'evt-seed-h6',
+      timestamp: now - 5 * DAY_MS,
+      origin: 'humain',
+      kind: 'composant',
+      title: 'Composant api-reconciliation provisionné',
+      detail:
+        "Golden Template Spring Boot · initialisation CI/CD lancée",
+      projectId: 'paiement-core',
+      componentName: 'api-reconciliation',
+    },
+
+    // Changements automatiques — cluster, ArgoCD, HPA, pipelines, scans
+    {
+      id: 'evt-seed-a1',
+      timestamp: now - 4 * MINUTE_MS,
+      origin: 'automate',
+      kind: 'gitops',
+      title: 'Synchronisation automatique terminée',
+      detail:
+        'ihm-portail-paiement · révision main@8f3a12c · cluster pfsv2-toulouse',
+      projectId: 'paiement-core',
+      componentName: 'ihm-portail-paiement',
+    },
+    {
+      id: 'evt-seed-a2',
+      timestamp: now - 18 * MINUTE_MS,
+      origin: 'automate',
+      kind: 'rollout',
+      title: "Mise à l'échelle HPA — DEV",
+      detail:
+        'ihm-portail-paiement · 2 réplicas stables (cpu 160m / request 200m)',
+      projectId: 'paiement-core',
+      componentName: 'ihm-portail-paiement',
+    },
+    {
+      id: 'evt-seed-a3',
+      timestamp: now - 25 * MINUTE_MS,
+      origin: 'automate',
+      kind: 'rollout',
+      title: 'ImagePullBackOff détecté en REC',
+      detail:
+        'api-reconciliation · tag v1.2.4 introuvable dans le registry',
+      projectId: 'paiement-core',
+      componentName: 'api-reconciliation',
+    },
+    {
+      id: 'evt-seed-a4',
+      timestamp: now - 32 * MINUTE_MS,
+      origin: 'automate',
+      kind: 'composant',
+      title: 'Build #1187 publié et déployé en DEV',
+      detail: 'api-encaissement · Readiness OK — v2.5.0-rc1',
+      projectId: 'paiement-core',
+      componentName: 'api-encaissement',
+    },
+    {
+      id: 'evt-seed-a5',
+      timestamp: now - 2 * HOUR_MS,
+      origin: 'automate',
+      kind: 'securite',
+      title: 'Scan de dépendances : CVE détectée',
+      detail:
+        'CVE-2026-30911 · spring-security-web 6.3.1 (CVSS 9.1)',
+      projectId: 'paiement-core',
+      componentName: 'api-encaissement',
+    },
+    {
+      id: 'evt-seed-a6',
+      timestamp: now - HOUR_MS,
+      origin: 'automate',
+      kind: 'gitops',
+      title: 'Dérive GitOps relevée sur PROD',
+      detail: 'api-clients-v2 · désiré v3.1.0 vs live v3.0.4',
+      projectId: 'referentiel-clients',
+      componentName: 'api-clients-v2',
+    },
+    {
+      id: 'evt-seed-a7',
+      timestamp: now - 20 * HOUR_MS,
+      origin: 'automate',
+      kind: 'conformite',
+      title: 'Règle K8S-LIMITS-01 relevée en PROD',
+      detail:
+        'api-encaissement · ratio Memory Limit/Request 2,67 > 2',
+      projectId: 'paiement-core',
+      componentName: 'api-encaissement',
+    },
+    {
+      id: 'evt-seed-a8',
+      timestamp: now - 5 * DAY_MS + HOUR_MS,
+      origin: 'automate',
+      kind: 'composant',
+      title: 'Initialisation CI terminée',
+      detail: 'api-reconciliation · build #156 vert — déployé en DEV',
+      projectId: 'paiement-core',
+      componentName: 'api-reconciliation',
+    },
+  ]
 }

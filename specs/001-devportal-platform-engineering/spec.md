@@ -171,6 +171,35 @@ contexte projet) ou « MCP » (exemple à brancher), puis changer de projet acti
 4. **Étant donné** aucun projet actif, **quand** j'ouvre `/scoring`, **alors** l'état vide propose
    « Choisir un projet » menant à `/projects`.
 
+### User Story 7 — Suivre le journal des changements (Priorité : P2)
+
+En tant que tech lead ou platform engineer, je veux un journal horodaté des changements du portail —
+actions humaines réalisées via l'IHM en tête de liste, suivies des changements automatiques du
+cluster — afin de reconstituer l'historique d'exploitation sans quitter le portail. Le buffer
+`events[]` est alimenté à chaque mutation du store (rollouts, MR NC/CVE, synchronisations GitOps,
+provisionnements) ; la page se filtre par projet puis composant et ne requiert aucune sélection.
+
+**Test indépendant** : ouvrir `/activity`, lire les Sections A et B, puis déclencher « Synchroniser »
+sur `/deployments` pour voir l'événement humain apparaître en tête de Section A suivi — à `Synced`
+(≈2 s) — de l'événement automatique en tête de Section B ; croiser les filtres projet et composant.
+
+**Scénarios d'acceptation** :
+
+1. **Étant donné** le jeu seedé (6 événements humains + 8 automatiques), **quand** j'ouvre
+   `/activity`, **alors** la Section A « Changements humains via l'IHM » et la Section B « Changements
+   automatiques » listent les événements triés du plus récent au plus ancien, avec le compteur
+   « N / M événements affichés ».
+2. **Quand** je déclenche une mutation depuis le portail (rollout, MR NC/CVE, synchronisation GitOps,
+   provisionnement), **alors** un événement horodaté est ajouté selon son origine : humaine pour les
+   actions cliquées, automatique pour les suites asynchrones (ex. `Synced` après ~2 s).
+3. **Quand** je filtre par projet, **alors** le journal se restreint aux événements du projet et la
+   liste des composants ne propose que ceux du projet sélectionné ; le changement de projet
+   réinitialise le filtre composant.
+4. **Étant donné** une ligne, **quand** je la consulte, **alors** elle affiche l'icône colorée par nature
+   d'événement, le titre et un détail optionnel, les badges projet/composant (mono) et le temps relatif
+   (« il y a X min ») puis l'horodatage absolu ; chaque section affiche son état vide quand aucune
+   ligne ne correspond.
+
 ### Cas limites
 
 - Un nouveau projet ne possède aucun composant : `/components` affiche un état
@@ -181,16 +210,18 @@ contexte projet) ou « MCP » (exemple à brancher), puis changer de projet acti
   défaut crédibles.
 - Les actions déjà effectuées (MR créée) sont idempotentes visuellement et ne
   dupliquent pas les notifications.
-- Le rechargement du navigateur réinitialise les données (par conception).
+- Le buffer d'événements est plafonné à 200 entrées : au-delà, les plus anciens sont évincés.
+- Le rechargement du navigateur réinitialise les données (par conception) et re-seed le journal.
 
 ## Exigences fonctionnelles
 
 - **FR-001** : Une barre supérieure persistante affiche le logo/titre, le
   sélecteur de projet actif, l'indicateur de composant actif (avec désélection),
   et le badge cluster `PFSv2 - Toulouse`.
-- **FR-002** : Un menu latéral propose les six sections numérotées ; le Cockpit est
+- **FR-002** : Un menu latéral propose les sept sections numérotées ; le Cockpit est
   verrouillé et doté d'un tooltip tant qu'aucun composant n'est actif. Les pages
-  Environnements et Scoring Projet, portées par le projet, restent toujours navigables.
+  Environnements et Scoring Projet, portées par le projet, restent toujours navigables ; de même
+  le Journal des Changements, qui ne requiert aucune sélection.
 - **FR-003** : `/projects` liste les projets sous forme de cartes activables et
   propose un formulaire de création.
 - **FR-004** : Le formulaire projet contient nom, squad, responsable, criticité,
@@ -239,6 +270,11 @@ contexte projet) ou « MCP » (exemple à brancher), puis changer de projet acti
   ou « MCP » (exemples en attente de branchement, signalés par le footer
   « Information à définir via sources MCP »). Le scoring est dérivé à l'affichage
   (`computeProjectScoring`) sans mutation de state.
+- **FR-023** : `/activity` dresse le journal des changements horodaté en deux sections —
+  changements humains via l'IHM puis changements automatiques — alimenté par les mutations du store
+  (`events[]`, buffer plafonné à 200) ; chaque ligne affiche une icône par nature d'événement, des
+  badges projet/composant et un horodatage relatif puis absolu. Les filtres projet puis composant
+  restreignent l'affichage, restitué par le compteur « N / M événements affichés ».
 
 ### Entités clés
 
@@ -254,12 +290,15 @@ contexte projet) ou « MCP » (exemple à brancher), puis changer de projet acti
   synchronisation, diff de promotion.
 - **Scoring** : six axes de maturité notés de 1 à 5, indice global et verdict ; preuves
   typées `portail` (contexte projet) ou `mcp` (à brancher), dérivées à l'affichage.
+- **Événement d'activité** : origine (`humain`/`automate`), nature (`rollout`, `conformite`,
+  `securite`, `gitops`, `projet`, `composant`), titre, détail optionnel, projet/composant cible et
+  horodatage ; buffer plafonné à 200 entrées.
 
 ## Critères de succès
 
 - **SC-001** : Un utilisateur peut provisionner un projet complet en moins de
   60 secondes de manipulation.
-- **SC-002** : 100 % des six pages sont accessibles depuis la navigation et
+- **SC-002** : 100 % des sept pages sont accessibles depuis la navigation et
   tous les CTA principaux produisent un effet observable.
 - **SC-003** : Les cinq composants du jeu de données par défaut sont présents et
   le Cockpit d'`api-encaissement` expose 2 non-conformités et 2 CVE.
@@ -271,6 +310,10 @@ contexte projet) ou « MCP » (exemple à brancher), puis changer de projet acti
 - **SC-007** : Le scoring se recalcule sans mutation de state : changer de projet actif met à jour
   le radar et les preuves ; sans projet actif, `/scoring` affiche un état vide avec CTA
   « Choisir un projet » vers `/projects`.
+- **SC-008** : Le journal capte les actions de l'interface dans ses deux origines : un clic
+  « Synchroniser » ajoute l'événement humain en tête de Section A puis, à `Synced` (≈2 s),
+  l'événement automatique en tête de Section B ; filtres projet et composant restitués par le
+  compteur « N / M événements affichés ».
 
 ## Hors périmètre
 

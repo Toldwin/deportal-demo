@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type {
+  ActivityEvent,
   Component,
   CreateComponentInput,
   CreateProjectInput,
@@ -19,6 +20,7 @@ import type {
 import {
   INITIAL_PROJECTS,
   createComponentFromInput,
+  createInitialActivityEvents,
   createProjectFromInput,
 } from '../data/mockData'
 import { ENV_LABELS, kebabCase, randomSha, timestampLabel } from '../lib/format'
@@ -29,6 +31,8 @@ interface ToastInput {
   description?: string
 }
 
+type EventInput = Omit<ActivityEvent, 'id' | 'timestamp'>
+
 interface PortalContextValue {
   projects: Project[]
   activeProject: Project
@@ -36,6 +40,7 @@ interface PortalContextValue {
   activeComponent: Component | null
   activeComponentId: string | null
   toasts: ToastMessage[]
+  events: ActivityEvent[]
   selectProject: (projectId: string) => void
   selectComponent: (projectId: string, componentId: string) => void
   clearActiveComponent: () => void
@@ -79,8 +84,19 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   const [activeProjectId, setActiveProjectId] = useState('paiement-core')
   const [activeComponentId, setActiveComponentId] = useState<string | null>(null)
   const [toasts, setToasts] = useState<ToastMessage[]>([])
+  const [events, setEvents] = useState<ActivityEvent[]>(createInitialActivityEvents)
   const toastSeq = useRef(1)
+  const eventSeq = useRef(1)
   const timers = useRef<number[]>([])
+
+  const recordEvent = useCallback((input: EventInput) => {
+    const id = `evt-${eventSeq.current}`
+    eventSeq.current += 1
+    setEvents((current) => [
+      { ...input, id, timestamp: Date.now() },
+      ...current.slice(0, 199),
+    ])
+  }, [])
 
   useEffect(() => {
     const currentTimers = timers.current
@@ -158,9 +174,16 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         title: 'Provisionnement terminé',
         description: `${project.repo} · namespaces ns-${slug}-dev/rec/prod`,
       })
+      recordEvent({
+        origin: 'humain',
+        kind: 'projet',
+        title: `Provisionnement du projet ${project.name}`,
+        detail: `${project.repo} · namespaces ns-${slug}-dev/rec/prod`,
+        projectId: project.id,
+      })
       return project
     },
-    [projects, pushToast],
+    [projects, pushToast, recordEvent],
   )
 
   const createComponent = useCallback(
@@ -190,6 +213,14 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         kind: 'info',
         title: 'Composant créé',
         description: `${slug} · Initialisation CI/CD en cours`,
+      })
+      recordEvent({
+        origin: 'humain',
+        kind: 'composant',
+        title: `Composant ${component.name} provisionné`,
+        detail: `Golden Template ${component.template === 'spring-boot' ? 'Backend Spring Boot' : 'IHM SPA Angular'} · initialisation CI/CD lancée`,
+        projectId,
+        componentName: component.name,
       })
 
       const timer = window.setTimeout(() => {
@@ -224,11 +255,19 @@ export function PortalProvider({ children }: { children: ReactNode }) {
           title: 'Initialisation CI terminée',
           description: `${slug} est déployé en DEV · build #1 vert`,
         })
+        recordEvent({
+          origin: 'automate',
+          kind: 'composant',
+          title: 'Initialisation CI terminée',
+          detail: `${component.name} · build #1 vert — déployé en DEV`,
+          projectId,
+          componentName: component.name,
+        })
       }, 4800)
       timers.current.push(timer)
       return component
     },
-    [projects, pushToast],
+    [projects, pushToast, recordEvent],
   )
 
   const restartRollout = useCallback(
@@ -236,7 +275,8 @@ export function PortalProvider({ children }: { children: ReactNode }) {
       const currentComponent = projects
         .find((project) => project.id === projectId)
         ?.components.find((component) => component.id === componentId)
-      const currentEnvironment = currentComponent?.environments.find(
+      if (!currentComponent) return
+      const currentEnvironment = currentComponent.environments.find(
         (environment) => environment.key === envKey,
       )
       if (!currentEnvironment || currentEnvironment.podState === 'Progressing') return
@@ -263,6 +303,14 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         kind: 'info',
         title: `Rollout ${ENV_LABELS[envKey]} redémarré`,
         description: 'Les pods sont recréés progressivement.',
+      })
+      recordEvent({
+        origin: 'humain',
+        kind: 'rollout',
+        title: `Rollout ${ENV_LABELS[envKey]} redémarré`,
+        detail: `${currentComponent.name} · pods recréés progressivement`,
+        projectId,
+        componentName: currentComponent.name,
       })
 
       const timer = window.setTimeout(() => {
@@ -299,20 +347,36 @@ export function PortalProvider({ children }: { children: ReactNode }) {
                 description: 'Tous les pods sont prêts et le trafic est nominal.',
               },
         )
+        recordEvent({
+          origin: 'automate',
+          kind: 'rollout',
+          title: broken
+            ? `Rollout ${ENV_LABELS[envKey]} terminé avec alerte`
+            : `Rollout ${ENV_LABELS[envKey]} terminé`,
+          detail: broken
+            ? `${previousState} persiste : vérifier l’image ou la configuration.`
+            : `${currentComponent.name} · tous les pods prêts, trafic nominal.`,
+          projectId,
+          componentName: currentComponent.name,
+        })
       }, 2400)
       timers.current.push(timer)
     },
-    [projects, pushToast],
+    [projects, pushToast, recordEvent],
   )
 
   const generateNcMr = useCallback(
     (projectId: string, componentId: string, ncId: string) => {
+      const target = projects
+        .find((project) => project.id === projectId)
+        ?.components.find((component) => component.id === componentId)
+      const nc = target?.nonConformities.find((item) => item.id === ncId)
       const mrNumber = 450 + Math.floor(Math.random() * 40)
       setProjects((current) =>
         updateComponent(current, projectId, componentId, (component) => ({
           ...component,
-          nonConformities: component.nonConformities.map((nc) =>
-            nc.id === ncId ? { ...nc, actionState: 'mr-created' } : nc,
+          nonConformities: component.nonConformities.map((ncItem) =>
+            ncItem.id === ncId ? { ...ncItem, actionState: 'mr-created' } : ncItem,
           ),
         })),
       )
@@ -321,18 +385,32 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         title: `Merge Request !${mrNumber} créée`,
         description: 'Branche fix/gouvernance · pipeline de validation lancé.',
       })
+      recordEvent({
+        origin: 'humain',
+        kind: 'conformite',
+        title: `Merge Request !${mrNumber} ouverte`,
+        detail: nc
+          ? `Branche fix/gouvernance · NC ${nc.rule}${target ? ` sur ${target.name}` : ''}`
+          : 'Branche fix/gouvernance · pipeline de validation lancé.',
+        projectId,
+        componentName: target?.name,
+      })
     },
-    [pushToast],
+    [projects, pushToast, recordEvent],
   )
 
   const generateCveMr = useCallback(
     (projectId: string, componentId: string, cveId: string) => {
+      const target = projects
+        .find((project) => project.id === projectId)
+        ?.components.find((component) => component.id === componentId)
+      const cve = target?.cves.find((item) => item.id === cveId)
       const mrNumber = 460 + Math.floor(Math.random() * 40)
       setProjects((current) =>
         updateComponent(current, projectId, componentId, (component) => ({
           ...component,
-          cves: component.cves.map((cve) =>
-            cve.id === cveId ? { ...cve, fixMrCreated: true } : cve,
+          cves: component.cves.map((cveItem) =>
+            cveItem.id === cveId ? { ...cveItem, fixMrCreated: true } : cveItem,
           ),
         })),
       )
@@ -341,8 +419,18 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         title: `MR de bump !${mrNumber} créée`,
         description: 'Renovate a ouvert la MR avec les tests de sécurité.',
       })
+      recordEvent({
+        origin: 'humain',
+        kind: 'securite',
+        title: `MR de bump !${mrNumber} ouverte`,
+        detail: cve
+          ? `${cve.id} · ${cve.package.split(':').pop()} ${cve.currentVersion} → ${cve.fixedVersion}`
+          : 'Renovate a ouvert la MR avec les tests de sécurité.',
+        projectId,
+        componentName: target?.name,
+      })
     },
-    [pushToast],
+    [projects, pushToast, recordEvent],
   )
 
   const updateGitOpsStatus = useCallback(
@@ -362,8 +450,26 @@ export function PortalProvider({ children }: { children: ReactNode }) {
           },
         })),
       )
+      const target = projects
+        .find((project) => project.id === projectId)
+        ?.components.find((component) => component.id === componentId)
+      recordEvent({
+        origin: status === 'Progressing' ? 'humain' : 'automate',
+        kind: 'gitops',
+        title:
+          status === 'Progressing'
+            ? 'Synchronisation ArgoCD déclenchée'
+            : status === 'Synced'
+              ? 'Synchronisation terminée — aucun diff restant'
+              : 'Dérive GitOps relevée',
+        detail: target
+          ? `${target.name} · révision ${target.gitops.revision}`
+          : undefined,
+        projectId,
+        componentName: target?.name,
+      })
     },
-    [],
+    [projects, recordEvent],
   )
 
   const resetDemo = useCallback(() => {
@@ -371,6 +477,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     setActiveProjectId('paiement-core')
     setActiveComponentId(null)
     setToasts([])
+    setEvents(createInitialActivityEvents())
     pushToast({
       kind: 'info',
       title: 'Démo réinitialisée',
@@ -387,6 +494,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         activeComponent,
         activeComponentId,
         toasts,
+        events,
         selectProject,
         selectComponent,
         clearActiveComponent,
