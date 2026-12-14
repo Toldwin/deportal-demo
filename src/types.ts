@@ -186,3 +186,24 @@ export interface PromotionLine {
   type: 'context' | 'add' | 'remove' | 'hunk' | 'meta'
   text: string
 }
+
+export type EventOrigin = 'humain' | 'automate'
+
+export type ActivityKind =
+  | 'rollout'
+  | 'conformite'
+  | 'securite'
+  | 'gitops'
+  | 'projet'
+  | 'composant'
+
+export interface ActivityEvent {
+  id: string
+  timestamp: number
+  origin: EventOrigin
+  kind: ActivityKind
+  title: string
+  detail?: string
+  projectId?: string
+  componentName?: string
+}

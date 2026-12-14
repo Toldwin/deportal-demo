@@ -15,6 +15,7 @@ interface PortalContextValue {
   activeComponent: Component | null
   activeComponentId: string | null
   toasts: ToastMessage[]
+  events: ActivityEvent[]
   selectProject(projectId: string): void
   selectComponent(projectId: string, componentId: string): void
   clearActiveComponent(): void
@@ -37,6 +38,9 @@ Invariants :
   au projet cible.
 - `clearActiveComponent` rend immédiatement le Cockpit inaccessible ; la page
   Environnements, portée par le projet, reste accessible.
+- Toute mutation du store enregistre un événement daté dans `events[]` (fonction interne
+  `recordEvent`, origine `'humain' | 'automate'`, buffer plafonné à 200) ; le rechargement repart
+  du seed de 14 événements (`createInitialActivityEvents`).
 
 ## 2. Navigation
 
@@ -48,12 +52,14 @@ Invariants :
 | `/environments` | libre | projet actif requis |
 | `/deployments` | libre | projet actif requis |
 | `/scoring` | libre | projet actif requis (sinon état vide) |
+| `/activity` | libre | journal global, filtres projet/composant |
 | `/` | redirection | vers `/projects` |
 | `*` | libre | page 404 avec retour au catalogue |
 
 Le lien Cockpit de la sidebar est rendu non navigable (`aria-disabled="true"`,
 `tabIndex={-1}`) et affiche un tooltip : « Sélectionnez d'abord un composant dans
-l'onglet Composants ». Les entrées Environnements et Scoring Projet restent toujours navigables.
+l'onglet Composants ». Les entrées Environnements, Scoring Projet et Journal des Changements
+restent toujours navigables.
 
 ## 3. Actions et feedback
 
@@ -74,6 +80,11 @@ l'onglet Composants ». Les entrées Environnements et Scoring Projet restent to
 
 Toutes les actions sont idempotentes côté UI : un second clic sur une action
 déjà exécutée ne recrée pas d'élément.
+
+Les mutations du store alimentent le journal des changements (`events[]`) : origine humaine pour
+les actions cliquées (provisionnement, création de composant, MR NC/CVE, rollout, synchronisation
+déclenchée), automatique pour les suites asynchrones (fin d'initialisation CI ~4,8 s, `Synced`
+après ~2 s).
 
 ## 4. Composants UI
 
@@ -181,7 +192,22 @@ Liens rapides et contenus de prévisualisation :
   Industrialisation & DevSecOps.
 - État vide (aucun projet actif) : CTA « Choisir un projet » vers `/projects`.
 
-## 10. Critères d'ergonomie
+## 10. Page Activity — contrat du journal des changements
+
+- Source de vérité : buffer `events[]` du store, alimenté par chaque mutation via `recordEvent` ;
+  origine `'humain' | 'automate'`, nature `rollout | conformite | securite | gitops | projet |
+  composant`.
+- Deux sections : A « Changements humains via l'IHM » puis B « Changements automatiques », triées par
+  timestamp décroissant ; compteur « N / M événements affichés ».
+- Ligne : icône colorée par nature, titre et détail optionnels (révision, cible), badges projet
+  (slate) et composant (cyan mono), temps relatif (« il y a X min ») puis horodatage absolu `HH:mm`.
+- Filtres : `<select>` projet puis composant ; le changement de projet réinitialise le filtre
+  composant ; matching croisé par `componentName`. État vide par section quand aucune ligne ne
+  correspond.
+- Buffer plafonné à 200 événements (éjection des plus anciens) ; seed de 14 événements
+  (`createInitialActivityEvents`), re-seedé par `resetDemo`.
+
+## 11. Critères d'ergonomie
 
 - Chaque page possède un `h1` unique et une description.
 - Les actions destructrices ou irréversibles sont absentes (prototype).
