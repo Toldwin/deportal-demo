@@ -17,6 +17,10 @@ Prototype front-end d'un **portail développeur interne** (Internal Developer Po
 | 3 | `/component-cockpit` | Liens rapides (prévisualisation simulée), comparaison DEV/REC/PPRD/PROD, non-conformités filtrables avec MR guidées, CVE + bump, verrouillage/déverrouillage par composant actif |
 | 4 | `/deployments` | Dépôt GitOps, explorateur de charts, comparaison de values par environnement, YAML colorisé, matrice de synchronisation, promotion REC → PROD (diff + MR simulés) |
 
+## En ligne (GitHub Pages)
+
+🌍 **https://toldwin.github.io/deportal-demo/** — publié automatiquement par le workflow [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) à chaque push sur `main` (build Vite + fallback SPA `404.html`).
+
 ## Démarrage
 
 ```bash
