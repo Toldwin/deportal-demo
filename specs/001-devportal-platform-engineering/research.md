@@ -26,8 +26,8 @@ session, donc risque nul en pratique).
 **Décision** : `react-router-dom` avec `BrowserRouter` et routes déclaratives.
 
 **Rationale** : URLs de démonstration stables (`/projects`, `/components`,
-`/component-cockpit`, `/deployments`), navigation latérale active, garde de
-route simple côté client.
+`/component-cockpit`, `/environments`, `/deployments`), navigation latérale
+active, garde de route simple côté client.
 
 ## 4. Styling
 

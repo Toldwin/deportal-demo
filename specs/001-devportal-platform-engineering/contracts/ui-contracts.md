@@ -35,7 +35,8 @@ Invariants :
 - `activeComponent` est `null` ou appartient à `activeProject`.
 - `selectProject` met `activeComponent = null` si le composant n'appartient pas
   au projet cible.
-- `clearActiveComponent` rend immédiatement le Cockpit inaccessible.
+- `clearActiveComponent` rend immédiatement le Cockpit inaccessible ; la page
+  Environnements, portée par le projet, reste accessible.
 
 ## 2. Navigation
 
@@ -44,13 +45,14 @@ Invariants :
 | `/projects` | libre | — |
 | `/components` | libre | projet actif requis (sinon redirection) |
 | `/component-cockpit` | protégé | `activeComponent !== null` |
+| `/environments` | libre | projet actif requis |
 | `/deployments` | libre | projet actif requis |
 | `/` | redirection | vers `/projects` |
 | `*` | libre | page 404 avec retour au catalogue |
 
 Le lien Cockpit de la sidebar est rendu non navigable (`aria-disabled="true"`,
-`tabIndex={-1}`) et affiche un tooltip :
-« Sélectionnez d'abord un composant dans l'onglet Composants ».
+`tabIndex={-1}`) et affiche un tooltip : « Sélectionnez d'abord un composant dans
+l'onglet Composants ». L'entrée Environnements reste toujours navigable.
 
 ## 3. Actions et feedback
 
@@ -61,9 +63,11 @@ Le lien Cockpit de la sidebar est rendu non navigable (`aria-disabled="true"`,
 | Créer un composant | Submit modal | Ajout avec `initializing` | Toast + badge « Initialisation CI... », passage à `ready` après ~4 s |
 | Sélectionner un composant | CTA carte | `activeComponentId` | Modale « Ouvrir le Cockpit ? » |
 | Désélectionner | Top bar | `activeComponentId = null` | Toast info |
-| Redémarrer rollout | Carte env | `podState = Progressing` puis retour | Spinner + toast succès/avertissement |
+| Redémarrer rollout | Bannière d'alerte `/environments` (cible composant × env) | `podState = Progressing` puis retour | Spinner + toast succès/avertissement |
 | Générer MR NC | Ligne NC | `actionState = mr-created` | Toast succès + badge MR ouverte |
 | Créer MR CVE | Ligne CVE | `fixMrCreated = true` | Toast succès + bouton désactivé |
+| Copier une URL d'accès | Bouton copie (Section B `/environments`) | Aucune mutation de state | Toast succès / erreur presse-papiers |
+| Ouvrir un lien d'observabilité | Cellule Section C `/environments` | — | Toast info « Ouverture simulée » |
 | Synchroniser | Matrice GitOps | `OutOfSync/Progressing → Synced` | Toast + spinner |
 | Promouvoir | Bouton matrice | Aucune mutation de version | Modale diff → écran succès MR |
 

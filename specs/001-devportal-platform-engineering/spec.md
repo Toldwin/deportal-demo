@@ -62,12 +62,13 @@ sélectionner et vérifier le déverrouillage du Cockpit.
 ### User Story 3 — Piloter un composant depuis le Cockpit (Priorité : P1)
 
 En tant que développeur ou SRE, je veux un cockpit contextuel pour diagnostiquer
-les déploiements, corriger la gouvernance et traiter les CVE.
+la conformité d'architecture, traiter les CVE et corriger les écarts via des MR
+guidées. Le suivi du déploiement et des environnements vit dans la page dédiée
+`/environments` (User Story 5).
 
 **Test indépendant** : sélectionner `api-encaissement`, ouvrir
-`/component-cockpit`, vérifier les environnements, filtrer les non-conformités,
-déclencher une MR de correction, créer une MR de bump CVE et redémarrer un
-rollout.
+`/component-cockpit`, filtrer les non-conformités, déclencher une MR de
+correction et créer une MR de bump CVE.
 
 **Scénarios d'acceptation** :
 
@@ -80,19 +81,13 @@ rollout.
 3. **Quand** je clique sur un lien externe, **alors** une prévisualisation mockée
    s'ouvre (dépôt, build, logs, métriques ou documentation) sans quitter le
    portail.
-4. **Quand** je consulte la section Kubernetes, **alors** DEV, REC, PPRD et PROD
-   comparent version, pods prêts, CPU/RAM vs requests/limits, dernier événement
-   et action de redémarrage.
-5. **Quand** je clique sur « Redémarrer le rollout », **alors** un état de
-   progression apparaît puis un toast confirme l'opération ; un état dégradé
-   persistant est signalé sans être masqué.
-6. **Quand** je filtre les non-conformités par sévérité, **alors** la liste se met
+4. **Quand** je filtre les non-conformités par sévérité, **alors** la liste se met
    à jour ; une action « Générer MR de correction » passe la ligne à l'état
    « MR ouverte » et notifie l'utilisateur.
-7. **Quand** je consulte les CVE, **alors** les compteurs par sévérité et un
+5. **Quand** je consulte les CVE, **alors** les compteurs par sévérité et un
    tableau détaillé (ID, package, couche, version corrective) sont visibles ; la
    création d'une MR de bump est simulée avec succès.
-8. **Quand** je désélectionne le composant depuis la barre supérieure, **alors**
+6. **Quand** je désélectionne le composant depuis la barre supérieure, **alors**
    le Cockpit se reverrouille immédiatement.
 
 ### User Story 4 — Gérer le déploiement unifié GitOps (Priorité : P2)
@@ -121,6 +116,36 @@ composant en dérive, puis ouvrir la modale de promotion et créer la MR simulé
 6. **Quand** j'ouvre « Promouvoir REC → PROD », **alors** une modale présente le
    diff YAML source/cible et permet de simuler la création d'une MR GitOps.
 
+### User Story 5 — Suivre les environnements du projet (Priorité : P1)
+
+En tant que développeur ou SRE, je veux une vue centralisée des environnements de
+tous les composants d'un projet actif — statut de déploiement PFSv2, accès, santé et
+secrets — afin de piloter l'exploitation sans quitter le portail. Cette page reçoit la
+section « Statut de déploiement PFSv2 » déplacée depuis le Cockpit ; elle est portée par
+le projet et non par un composant, donc toujours navigable sans sélection.
+
+**Test indépendant** : ouvrir `/environments` depuis `paiement-core`, constater l'alerte
+ImagePullBackOff d'`api-reconciliation` en REC, relancer son rollout, copier une URL
+d'accès et vérifier les probes et secrets Vault par cible.
+
+**Scénarios d'acceptation** :
+
+1. **Étant donné** un projet actif sans aucun composant sélectionné, **quand** j'ouvre
+   `/environments`, **alors** l'entrée de menu est navigable et la Section A affiche la
+   matrice composants × environnements (pods prêts/total, état runtime par cellule).
+2. **Étant donné** une cible dégradée (`api-reconciliation` en REC), **quand** je
+   consulte la bannière d'alerte, **alors** chaque cible « composant @ environnement »
+   est listée avec son dernier événement et l'action « Relancer le rollout » confirme par
+   toast ; un état dégradé persistant est signalé sans être masqué.
+3. **Quand** je consulte la Section B « Accès & santé », **alors** chaque ligne (composant ×
+   environnement) affiche son URL d'accès `https://{composant}.{env}.pfsv2.internal` (copie
+   presse-papiers avec toast), son namespace, ses probes liveness/readiness et le chemin de
+   son secret Vault.
+4. **Quand** je consulte la Section C « Observabilité », **alors** chaque composant propose
+   ses liens Loki, Prometheus et runbook TechDocs avec un feedback d'ouverture simulée.
+5. **Étant donné** un projet sans composant, **quand** j'ouvre `/environments`, **alors** un
+   état vide avec CTA vers les composants s'affiche.
+
 ### Cas limites
 
 - Un nouveau projet ne possède aucun composant : `/components` affiche un état
@@ -138,8 +163,9 @@ composant en dérive, puis ouvrir la modale de promotion et créer la MR simulé
 - **FR-001** : Une barre supérieure persistante affiche le logo/titre, le
   sélecteur de projet actif, l'indicateur de composant actif (avec désélection),
   et le badge cluster `PFSv2 - Toulouse`.
-- **FR-002** : Un menu latéral propose les quatre sections numérotées ; le
-  Cockpit est verrouillé et doté d'un tooltip tant qu'aucun composant n'est actif.
+- **FR-002** : Un menu latéral propose les cinq sections numérotées ; le Cockpit est
+  verrouillé et doté d'un tooltip tant qu'aucun composant n'est actif. La page
+  Environnements, portée par le projet, reste toujours navigable.
 - **FR-003** : `/projects` liste les projets sous forme de cartes activables et
   propose un formulaire de création.
 - **FR-004** : Le formulaire projet contient nom, squad, responsable, criticité,
@@ -157,8 +183,9 @@ composant en dérive, puis ouvrir la modale de promotion et créer la MR simulé
   propose une navigation directe vers le Cockpit.
 - **FR-010** : Le Cockpit affiche cinq liens rapides avec prévisualisation
   simulée.
-- **FR-011** : Le Cockpit compare les environnements DEV, REC, PPRD, PROD
-  (version, pods, CPU/RAM, événement, redémarrage).
+- **FR-011** : `/environments` dresse la matrice des composants du projet sur les
+  environnements DEV, REC, PPRD et PROD (pods prêts/total, état runtime) ; ce statut de
+  déploiement PFSv2 a été déplacé depuis le Cockpit à une portée projet.
 - **FR-012** : Les non-conformités sont filtrables par sévérité, expliquées, et
   disposent d'actions guidées.
 - **FR-013** : Les CVE sont comptées par sévérité et détaillées (ID, package,
@@ -177,6 +204,10 @@ composant en dérive, puis ouvrir la modale de promotion et créer la MR simulé
   demandé.
 - **FR-020** : L'application est utilisable au clavier et respecte les contrastes
   du thème professionnel clair (fonds quasi blancs, cartes blanches).
+- **FR-021** : La page Environnements détaille par cible (composant × environnement) l'URL
+  d'accès `https://{composant}.{env}.pfsv2.internal`, le namespace, les probes
+  liveness/readiness et le chemin du secret Vault ; l'URL est copiable dans le presse-papiers
+  avec retour toast.
 
 ### Entités clés
 
@@ -184,7 +215,8 @@ composant en dérive, puis ouvrir la modale de promotion et créer la MR simulé
   configuration GitOps dérivée.
 - **Composant** : nom, type/template, stack, propriétaire, version, branche,
   commit, santé, statut K8S, environnements, non-conformités, CVE.
-- **Environnement** : clé, version, pods prêts/total, état, CPU/RAM, événement.
+- **Environnement** : clé, version, pods prêts/total, état, CPU/RAM, événement ;
+  URL d'accès, probes et secret Vault dérivés à l'affichage.
 - **Non-conformité** : règle, sévérité, explication, action.
 - **CVE** : identifiant, sévérité, CVSS, package, couche, versions, état MR.
 - **Configuration GitOps** : dépôt, chart, values par environnement, statut de
@@ -194,13 +226,14 @@ composant en dérive, puis ouvrir la modale de promotion et créer la MR simulé
 
 - **SC-001** : Un utilisateur peut provisionner un projet complet en moins de
   60 secondes de manipulation.
-- **SC-002** : 100 % des quatre pages sont accessibles depuis la navigation et
+- **SC-002** : 100 % des cinq pages sont accessibles depuis la navigation et
   tous les CTA principaux produisent un effet observable.
 - **SC-003** : Les cinq composants du jeu de données par défaut sont présents et
   le Cockpit d'`api-encaissement` expose 2 non-conformités et 2 CVE.
 - **SC-004** : Le build de production passe sans erreur TypeScript.
-- **SC-005** : Le verrouillage du Cockpit est démontrable dans les deux sens
-  (sélection / désélection) sans rechargement.
+- **SC-005** : Le verrouillage du Cockpit est démontrable dans les deux sens (sélection /
+  désélection) sans rechargement ; la page Environnements reste accessible sans composant
+  actif.
 - **SC-006** : Aucune action de l'interface ne déclenche d'erreur console.
 
 ## Hors périmètre

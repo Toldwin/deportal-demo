@@ -128,6 +128,10 @@ Règles :
 - L'état `ImagePullBackOff` / `CrashLoopBackOff` rend le composant `Degraded`.
 - Les environnements manquants sont générés avec `Progressing` pour un nouveau
   composant.
+- L'URL d'accès (`https://{composant}.{env}.pfsv2.internal`, conforme au format
+  `ingress.host` de deploy.ts), le namespace `ns-{composant}-{env}`, les probes
+  liveness/readiness et le chemin du secret Vault sont dérivés à l'affichage
+  (non stockés) par `src/lib/environments.ts`.
 
 ### Non-conformité
 
