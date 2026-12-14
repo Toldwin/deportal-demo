@@ -1,0 +1,211 @@
+# Feature Specification — DevPortal Platform Engineering
+
+**Feature Branch**: `001-devportal-platform-engineering`  
+**Created**: 2026-12-14  
+**Status**: Implemented (prototype)  
+**Input**: Création d'un prototype interactif haute-fidélité d'un portail
+développeur interne, front-end uniquement, orienté Platform Engineering.
+
+## Scénarios utilisateurs & tests
+
+### User Story 1 — Explorer et provisionner un projet (Priorité : P1)
+
+En tant que tech lead, je veux consulter le catalogue des projets et créer un
+nouveau projet via un Golden Path, afin que mon équipe dispose immédiatement de
+ses dépôts, namespaces, secrets et dashboards.
+
+**Pourquoi cette priorité** : l'activation d'un projet est le point d'entrée de
+tous les autres parcours.
+
+**Test indépendant** : depuis `/projects`, ouvrir le formulaire, saisir un nom,
+constater l'aperçu temps réel, lancer le provisionnement et voir le projet
+apparaître dans le catalogue puis devenir actif.
+
+**Scénarios d'acceptation** :
+
+1. **Étant donné** le catalogue pré-rempli, **quand** j'ouvre `/projects`,
+   **alors** je vois les projets `paiement-core` et `referentiel-clients` avec
+   leurs métadonnées, et je peux activer l'un d'eux.
+2. **Étant donné** le formulaire de création, **quand** je saisis un nom contenant
+   espaces, majuscules ou accents, **alors** le nom est normalisé en kebab-case
+   dans le formulaire et dans l'aperçu.
+3. **Étant donné** un nom et une squad, **quand** je modifie les champs,
+   **alors** l'aperçu Git, Kubernetes, Vault et observabilité se met à jour
+   immédiatement.
+4. **Quand** je clique sur « Provisionner le projet », **alors** une timeline
+   animée déroule quatre étapes, le projet est ajouté au catalogue, sélectionné
+   comme projet actif, et un toast confirme la fin du provisionnement.
+
+### User Story 2 — Créer et sélectionner des composants (Priorité : P1)
+
+En tant que développeur, je veux créer un composant depuis un Golden Template et
+le sélectionner pour le piloter dans le reste du portail.
+
+**Test indépendant** : depuis `/components`, créer un composant Angular ou Spring
+Boot, le voir apparaître avec le statut « Initialisation CI... », puis le
+sélectionner et vérifier le déverrouillage du Cockpit.
+
+**Scénarios d'acceptation** :
+
+1. **Étant donné** un projet actif, **quand** j'ouvre `/components`, **alors** je
+   vois le résumé du projet et ses composants avec type, version, branche/commit,
+   score de santé, CVE critiques et statut K8S.
+2. **Quand** j'ouvre « Créer un composant », **alors** je choisis entre les
+   templates Angular 19 et Spring Boot 3.4 et je peux activer API Gateway,
+   PostgreSQL, Kafka et pipeline CI/CD.
+3. **Quand** je valide, **alors** le composant est ajouté immédiatement avec le
+   statut « Initialisation CI... », sans rechargement de page.
+4. **Quand** je clique sur « Sélectionner ce composant », **alors** le contexte
+   global est mis à jour, une confirmation propose d'ouvrir le Cockpit, et
+   l'entrée de menu Cockpit se déverrouille.
+
+### User Story 3 — Piloter un composant depuis le Cockpit (Priorité : P1)
+
+En tant que développeur ou SRE, je veux un cockpit contextuel pour diagnostiquer
+les déploiements, corriger la gouvernance et traiter les CVE.
+
+**Test indépendant** : sélectionner `api-encaissement`, ouvrir
+`/component-cockpit`, vérifier les environnements, filtrer les non-conformités,
+déclencher une MR de correction, créer une MR de bump CVE et redémarrer un
+rollout.
+
+**Scénarios d'acceptation** :
+
+1. **Étant donné** aucun composant actif, **quand** j'essaie d'ouvrir le Cockpit,
+   **alors** l'entrée de menu est grisée avec un tooltip explicatif et la page
+   affiche un état verrouillé avec un CTA vers les composants.
+2. **Étant donné** un composant actif, **quand** j'ouvre le Cockpit, **alors** le
+   bandeau d'identité affiche le nom, la stack, le propriétaire et cinq liens
+   rapides simulés.
+3. **Quand** je clique sur un lien externe, **alors** une prévisualisation mockée
+   s'ouvre (dépôt, build, logs, métriques ou documentation) sans quitter le
+   portail.
+4. **Quand** je consulte la section Kubernetes, **alors** DEV, REC, PPRD et PROD
+   comparent version, pods prêts, CPU/RAM vs requests/limits, dernier événement
+   et action de redémarrage.
+5. **Quand** je clique sur « Redémarrer le rollout », **alors** un état de
+   progression apparaît puis un toast confirme l'opération ; un état dégradé
+   persistant est signalé sans être masqué.
+6. **Quand** je filtre les non-conformités par sévérité, **alors** la liste se met
+   à jour ; une action « Générer MR de correction » passe la ligne à l'état
+   « MR ouverte » et notifie l'utilisateur.
+7. **Quand** je consulte les CVE, **alors** les compteurs par sévérité et un
+   tableau détaillé (ID, package, couche, version corrective) sont visibles ; la
+   création d'une MR de bump est simulée avec succès.
+8. **Quand** je désélectionne le composant depuis la barre supérieure, **alors**
+   le Cockpit se reverrouille immédiatement.
+
+### User Story 4 — Gérer le déploiement unifié GitOps (Priorité : P2)
+
+En tant que platform engineer, je veux inspecter le dépôt de déploiement unifié,
+comparer les values par environnement, vérifier la synchronisation et promouvoir
+REC vers PROD.
+
+**Test indépendant** : ouvrir `/deployments`, changer de version de chart,
+sélectionner un fichier de values, comparer les paramètres, resynchroniser un
+composant en dérive, puis ouvrir la modale de promotion et créer la MR simulée.
+
+**Scénarios d'acceptation** :
+
+1. **Étant donné** un projet actif, **quand** j'ouvre `/deployments`, **alors**
+   l'en-tête affiche le dépôt unifié, la branche `main` et le dernier sync.
+2. **Quand** je sélectionne le Chart `v3.2.0` ou `v3.1.0`, **alors** l'aperçu YAML
+   et les paramètres reflètent la version choisie, `v3.2.0` étant recommandée.
+3. **Quand** je clique sur un fichier de l'arborescence, **alors** son contenu YAML
+   coloré s'affiche et le fichier est visuellement actif.
+4. **Quand** je consulte la comparaison, **alors** `replicas`, `image.tag`,
+   `ingress.host`, `resources.memory` et `autoscaling.enabled` sont affichés pour
+   DEV, REC et PROD, avec les surcharges mises en évidence.
+5. **Quand** je clique sur « Synchroniser » sur un composant en dérive, **alors**
+   son état passe à `Progressing`, puis `Synced`, et un toast confirme.
+6. **Quand** j'ouvre « Promouvoir REC → PROD », **alors** une modale présente le
+   diff YAML source/cible et permet de simuler la création d'une MR GitOps.
+
+### Cas limites
+
+- Un nouveau projet ne possède aucun composant : `/components` affiche un état
+  vide avec CTA.
+- Un projet non sélectionné ne peut pas fournir de composant actif.
+- Un composant nouvellement créé n'a pas d'historique de déploiement complet :
+  les environnements sont initialisés en `Progressing` avec des valeurs par
+  défaut crédibles.
+- Les actions déjà effectuées (MR créée) sont idempotentes visuellement et ne
+  dupliquent pas les notifications.
+- Le rechargement du navigateur réinitialise les données (par conception).
+
+## Exigences fonctionnelles
+
+- **FR-001** : Une barre supérieure persistante affiche le logo/titre, le
+  sélecteur de projet actif, l'indicateur de composant actif (avec désélection),
+  et le badge cluster `PFSv2 - Toulouse`.
+- **FR-002** : Un menu latéral propose les quatre sections numérotées ; le
+  Cockpit est verrouillé et doté d'un tooltip tant qu'aucun composant n'est actif.
+- **FR-003** : `/projects` liste les projets sous forme de cartes activables et
+  propose un formulaire de création.
+- **FR-004** : Le formulaire projet contient nom, squad, responsable, criticité,
+  zone d'hébergement ; le nom est normalisé en kebab-case.
+- **FR-005** : L'aperçu projet affiche en temps réel le chemin Git, les namespaces
+  `dev/rec/prod`, le coffre Vault et le dashboard d'observabilité.
+- **FR-006** : Le provisionnement affiche une timeline animée en quatre étapes
+  puis sélectionne le projet créé.
+- **FR-007** : `/components` affiche le résumé du projet actif et la liste des
+  composants avec toutes les métadonnées demandées.
+- **FR-008** : La création de composant propose deux Golden Templates et quatre
+  options d'infrastructure ; la validation ajoute le composant avec le statut
+  « Initialisation CI... ».
+- **FR-009** : La sélection d'un composant met à jour le contexte global et
+  propose une navigation directe vers le Cockpit.
+- **FR-010** : Le Cockpit affiche cinq liens rapides avec prévisualisation
+  simulée.
+- **FR-011** : Le Cockpit compare les environnements DEV, REC, PPRD, PROD
+  (version, pods, CPU/RAM, événement, redémarrage).
+- **FR-012** : Les non-conformités sont filtrables par sévérité, expliquées, et
+  disposent d'actions guidées.
+- **FR-013** : Les CVE sont comptées par sévérité et détaillées (ID, package,
+  couche, version corrective) avec action de bump.
+- **FR-014** : `/deployments` affiche le dépôt GitOps, la branche, le dernier sync
+  et un explorateur de charts.
+- **FR-015** : L'explorateur compare les paramètres clés par environnement et
+  affiche un YAML coloré.
+- **FR-016** : La matrice de synchronisation affiche `Synced`, `OutOfSync` et
+  `Progressing`, avec action de synchronisation simulée.
+- **FR-017** : La promotion REC → PROD ouvre une modale avec diff YAML et
+  simulation de MR.
+- **FR-018** : Toutes les actions produisent un toast ou un état visuel immédiat.
+- **FR-019** : Les données par défaut incluent `paiement-core` (3 composants
+  riches) et `referentiel-clients` (2 composants), conformes au jeu de données
+  demandé.
+- **FR-020** : L'application est utilisable au clavier et respecte les contrastes
+  du thème professionnel clair (fonds quasi blancs, cartes blanches).
+
+### Entités clés
+
+- **Projet** : identité, squad, responsable, criticité, zone, dépôt, composants,
+  configuration GitOps dérivée.
+- **Composant** : nom, type/template, stack, propriétaire, version, branche,
+  commit, santé, statut K8S, environnements, non-conformités, CVE.
+- **Environnement** : clé, version, pods prêts/total, état, CPU/RAM, événement.
+- **Non-conformité** : règle, sévérité, explication, action.
+- **CVE** : identifiant, sévérité, CVSS, package, couche, versions, état MR.
+- **Configuration GitOps** : dépôt, chart, values par environnement, statut de
+  synchronisation, diff de promotion.
+
+## Critères de succès
+
+- **SC-001** : Un utilisateur peut provisionner un projet complet en moins de
+  60 secondes de manipulation.
+- **SC-002** : 100 % des quatre pages sont accessibles depuis la navigation et
+  tous les CTA principaux produisent un effet observable.
+- **SC-003** : Les cinq composants du jeu de données par défaut sont présents et
+  le Cockpit d'`api-encaissement` expose 2 non-conformités et 2 CVE.
+- **SC-004** : Le build de production passe sans erreur TypeScript.
+- **SC-005** : Le verrouillage du Cockpit est démontrable dans les deux sens
+  (sélection / désélection) sans rechargement.
+- **SC-006** : Aucune action de l'interface ne déclenche d'erreur console.
+
+## Hors périmètre
+
+- Backend, authentification réelle, appels GitLab/Kubernetes/Vault/ArgoCD.
+- Persistance entre sessions et collaboration multi-utilisateurs.
+- Édition réelle de manifests ou exécution de pipelines.
+- Internationalisation et thème alternatif (sombre).

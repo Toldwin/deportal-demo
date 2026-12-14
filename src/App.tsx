@@ -1,0 +1,22 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AppShell } from './components/layout/AppShell'
+import { ProjectsPage } from './pages/ProjectsPage'
+import { ComponentsPage } from './pages/ComponentsPage'
+import { CockpitPage } from './pages/CockpitPage'
+import { DeploymentsPage } from './pages/DeploymentsPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<Navigate to="/projects" replace />} />
+        <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/components" element={<ComponentsPage />} />
+        <Route path="/component-cockpit" element={<CockpitPage />} />
+        <Route path="/deployments" element={<DeploymentsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  )
+}

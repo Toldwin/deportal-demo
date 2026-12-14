@@ -1,0 +1,10 @@
+node_modules/
+dist/
+
+*.local
+.DS_Store
+Thumbs.db
+
+# Fichiers de travail / scripts ad hoc
+*.png
+!public/**/*.png
