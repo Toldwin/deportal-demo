@@ -5,6 +5,7 @@ import {
   Gauge,
   GitBranch,
   Lock,
+  Radar,
   RotateCcw,
   Server,
   ServerCog,
@@ -68,6 +69,14 @@ const navItems: NavItem[] = [
     label: 'Environnements',
     short: 'Env.',
     icon: Server,
+    locked: false,
+  },
+  {
+    to: '/scoring',
+    number: '6',
+    label: 'Scoring Projet',
+    short: 'Score.',
+    icon: Radar,
     locked: false,
   },
 ]
