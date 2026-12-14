@@ -6,9 +6,11 @@ import {
   GitBranch,
   Lock,
   RotateCcw,
+  Server,
   ServerCog,
   ShieldAlert,
   Sparkles,
+  type LucideIcon,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { usePortal } from '../../store/PortalProvider'
@@ -16,7 +18,17 @@ import { Badge } from '../ui/Badge'
 import { Tooltip } from '../ui/Tooltip'
 import { cn } from '../../lib/format'
 
-const navItems = [
+interface NavItem {
+  to: string
+  number: string
+  label: string
+  short: string
+  icon: LucideIcon
+  locked: boolean
+  lockTitle?: string
+}
+
+const navItems: NavItem[] = [
   {
     to: '/projects',
     number: '1',
@@ -40,6 +52,7 @@ const navItems = [
     short: 'Cockpit',
     icon: Gauge,
     locked: true,
+    lockTitle: 'Cockpit verrouillé',
   },
   {
     to: '/deployments',
@@ -47,6 +60,14 @@ const navItems = [
     label: 'Déploiement Unifié',
     short: 'GitOps',
     icon: GitBranch,
+    locked: false,
+  },
+  {
+    to: '/environments',
+    number: '5',
+    label: 'Environnements',
+    short: 'Env.',
+    icon: Server,
     locked: false,
   },
 ]
@@ -63,10 +84,10 @@ export function Sidebar() {
     projects,
   } = usePortal()
 
-  const handleLockedClick = () => {
+  const handleLockedClick = (item: NavItem) => {
     pushToast({
       kind: 'warning',
-      title: 'Cockpit verrouillé',
+      title: item.lockTitle ?? 'Section verrouillée',
       description: LOCK_MESSAGE,
     })
   }
@@ -86,7 +107,7 @@ export function Sidebar() {
                 key={item.to}
                 type="button"
                 aria-disabled="true"
-                onClick={handleLockedClick}
+                onClick={() => handleLockedClick(item)}
                 className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200/60 px-2.5 py-1.5 text-[11px] text-slate-500 opacity-70"
                 title={LOCK_MESSAGE}
               >
@@ -175,7 +196,7 @@ export function Sidebar() {
                       <button
                         type="button"
                         aria-disabled="true"
-                        onClick={handleLockedClick}
+                        onClick={() => handleLockedClick(item)}
                         className="group flex w-full cursor-not-allowed items-center gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-xs text-slate-500 opacity-65 transition hover:bg-slate-100"
                       >
                         <span className="flex h-5 w-5 items-center justify-center rounded border border-slate-300/80 font-mono text-[9px] text-slate-500">

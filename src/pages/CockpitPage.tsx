@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Activity,
   ArrowRight,
   Boxes,
   GitBranch,
@@ -9,7 +8,6 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
-  Workflow,
 } from 'lucide-react'
 import { usePortal } from '../store/PortalProvider'
 import { PageHeader } from '../components/layout/PageHeader'
@@ -25,14 +23,7 @@ import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, SectionHeader } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
-import { ENV_ORDER } from '../lib/format'
-import { getEnvironment } from '../lib/deploy'
-import {
-  countCves,
-  environmentTone,
-  syncLabel,
-  syncTone,
-} from '../lib/status'
+import { countCves } from '../lib/status'
 
 export function CockpitPage() {
   const {
@@ -86,13 +77,8 @@ export function CockpitPage() {
               </Button>
             </div>
           </div>
-          <div className="grid divide-y divide-slate-200 border-t border-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="grid divide-y divide-slate-200 border-t border-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             {[
-              {
-                icon: Workflow,
-                title: 'Déploiement PFSv2',
-                text: 'Versions, pods, ressources et rollout par environnement.',
-              },
               {
                 icon: ShieldCheck,
                 title: 'Gouvernance',
@@ -137,24 +123,17 @@ export function CockpitPage() {
     )
   }
 
-  const environments = [...activeComponent.environments].sort(
-    (a, b) => ENV_ORDER.indexOf(a.key) - ENV_ORDER.indexOf(b.key),
-  )
-  const issues = environments.filter(
-    (environment) => environmentTone(environment) === 'rose',
-  )
   const criticalCves = countCves(activeComponent, 'Critique')
   const openNc = activeComponent.nonConformities.filter(
     (nc) => nc.actionState === 'open',
   ).length
-  const prod = getEnvironment(activeComponent, 'prod')
 
   return (
     <div className="animate-fade-in">
       <PageHeader
         eyebrow="03 // Cockpit contextuel"
         title="Cockpit Composant"
-        description="Vue opérationnelle unifiée du composant : déploiement Kubernetes, conformité d’architecture et vulnérabilités, avec actions guidées."
+        description="Vue opérationnelle unifiée du composant : conformité d’architecture et vulnérabilités, avec actions guidées. Le statut de déploiement suit le composant dans la page Environnements."
         meta={
           <>
             <Badge tone="cyan" mono dot>
@@ -174,7 +153,7 @@ export function CockpitPage() {
                 pushToast({
                   kind: 'success',
                   title: 'Contexte actualisé',
-                  description: 'Kubernetes, ArgoCD et scanners ont été interrogés à l’instant.',
+                  description: 'Conformité, vulnérabilités et scanners ont été interrogés à l’instant.',
                 })
               }
             >
@@ -205,77 +184,7 @@ export function CockpitPage() {
 
       <Card className="mb-5">
         <SectionHeader
-          eyebrow="Section A · Kubernetes"
-          title="Statut de déploiement PFSv2"
-          description="Comparaison des environnements : versions, disponibilité des pods, consommation CPU/RAM et derniers événements cluster."
-          right={
-            <>
-              <Badge
-                tone={syncTone(activeComponent.gitops.syncStatus)}
-                dot
-                mono
-              >
-                ArgoCD · {syncLabel(activeComponent.gitops.syncStatus)}
-              </Badge>
-              <Badge tone="slate" mono>
-                prod {prod.version}
-              </Badge>
-            </>
-          }
-        />
-        <div className="p-5">
-          {issues.length > 0 && (
-            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-rose-500/25 bg-rose-500/[0.055] px-3.5 py-2.5">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-rose-700" />
-              <p className="text-[11px] text-rose-800">
-                {issues.length} environnement{issues.length > 1 ? 's' : ''} en
-                alerte :{' '}
-                {issues.map((environment) => environment.label).join(', ')} —{' '}
-                <span className="text-rose-700/80">{issues[0].lastEvent}</span>
-              </p>
-              <Button
-                size="sm"
-                variant="danger"
-                className="ml-auto"
-                loading={issues[0].podState === 'Progressing'}
-                onClick={() =>
-                  restartRollout(activeProject.id, activeComponent.id, issues[0].key)
-                }
-              >
-                Relancer le rollout
-              </Button>
-            </div>
-          )}
-          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
-            {environments.map((environment) => (
-              <EnvironmentCard
-                key={environment.key}
-                component={activeComponent}
-                environment={environment}
-                onRestart={(envKey) =>
-                  restartRollout(activeProject.id, activeComponent.id, envKey)
-                }
-              />
-            ))}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-slate-200 bg-slate-50/40 px-3 py-2 font-mono text-[9px] text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <Activity className="h-3 w-3 text-emerald-600" />
-              pods observés {environments.reduce((sum, env) => sum + env.podsTotal, 0)} ·
-              prêts {environments.reduce((sum, env) => sum + env.podsReady, 0)}
-            </span>
-            <span>cluster pfsv2-toulouse</span>
-            <span>namespace ns-{activeComponent.name}-*</span>
-            <span className="ml-auto text-slate-600">
-              dernière synchro {activeComponent.gitops.lastSync}
-            </span>
-          </div>
-        </div>
-      </Card>
-
-      <Card className="mb-5">
-        <SectionHeader
-          eyebrow="Section B · Gouvernance & Architecture"
+          eyebrow="Section A · Gouvernance & Architecture"
           title="Non-conformités à corriger"
           description="Règles plateforme évaluées en continu. Chaque écart peut être corrigé via une Merge Request guidée."
           right={
@@ -306,7 +215,7 @@ export function CockpitPage() {
 
       <Card className="mb-5">
         <SectionHeader
-          eyebrow="Section C · Sécurité applicative"
+          eyebrow="Section B · Sécurité applicative"
           title="Vulnérabilités (CVE identifiées)"
           description="Analyse des dépendances applicatives et de l’image de base, avec versions correctives recommandées."
           right={
@@ -337,14 +246,24 @@ export function CockpitPage() {
           Contexte conservé dans la session · désélectionnez le composant dans la
           barre supérieure pour reverrouiller le cockpit.
         </p>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => navigate('/deployments')}
-          icon={<ArrowRight className="h-3.5 w-3.5" />}
-        >
-          Inspecter les charts GitOps
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => navigate('/environments')}
+            icon={<ArrowRight className="h-3.5 w-3.5" />}
+          >
+            Inspecter les environnements
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => navigate('/deployments')}
+            icon={<ArrowRight className="h-3.5 w-3.5" />}
+          >
+            Inspecter les charts GitOps
+          </Button>
+        </div>
       </div>
 
       <ResourcePreviewModal

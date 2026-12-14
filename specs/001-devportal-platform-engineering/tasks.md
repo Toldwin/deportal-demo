@@ -56,6 +56,12 @@
 - [x] T032 Exécuter `npm run build`, corriger les erreurs TypeScript et vérifier le rendu des quatre pages
 - [x] T033 Documenter le lancement et les scénarios dans `quickstart.md`
 
+## Phase 8 — Restructuration Environnements (US5)
+
+- [x] T034 [US5] Extraire le statut de déploiement du Cockpit vers la page `/environments` : entrée sidebar n° 5 verrouillée, route protégée, renumérotation des sections du Cockpit et nettoyage des imports
+- [x] T035 [US5] Créer `src/lib/environments.ts` (URL d'accès, namespace, probes et chemin Vault dérivés), la page `EnvironmentsPage` avec copie d'URL presse-papiers et tuiles Observabilité
+- [x] T036 [US5] Convertir `/environments` à la portée projet : retirer le verrou composant (sidebar + garde), matrice composants × environnements dans la Section A, table Accès & santé par cible, Section C par composant ; retouches des specs (spec.md US5/FR-002/FR-011/FR-021/SC-005, ui-contracts, quickstart)
+
 ## Dependencies
 
 - Phase 2 dépend de Phase 1.
@@ -63,7 +69,8 @@
 - US2 dépend de US1 pour le projet actif.
 - US3 dépend de US2 pour la sélection.
 - US4 dépend des fondations et du projet actif ; peut être testée en parallèle de US3.
-- Finition après toutes les stories.
+- US5 dépend du projet actif (portée projet, aucun composant requis) ; Phase 8 succède à la Finition.
+- Finition après toutes les stories (sauf Phase 8, ajout postérieure).
 
 ## Parallel Execution Examples
 
@@ -74,5 +81,5 @@
 
 ## Implementation Strategy
 
-MVP = Phases 1–2 + US1 + US2 + US3 (verrou inclus) + US4. Le prototype est
+MVP = Phases 1–2 + US1 + US2 + US3 (verrou inclus) + US4 + US5. Le prototype est
 livré complet, puis validé par build et parcours manuels.

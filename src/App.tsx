@@ -3,6 +3,7 @@ import { AppShell } from './components/layout/AppShell'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { ComponentsPage } from './pages/ComponentsPage'
 import { CockpitPage } from './pages/CockpitPage'
+import { EnvironmentsPage } from './pages/EnvironmentsPage'
 import { DeploymentsPage } from './pages/DeploymentsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/components" element={<ComponentsPage />} />
         <Route path="/component-cockpit" element={<CockpitPage />} />
+        <Route path="/environments" element={<EnvironmentsPage />} />
         <Route path="/deployments" element={<DeploymentsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
