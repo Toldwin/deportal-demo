@@ -31,4 +31,14 @@ Autres scripts : `npm run build`, `npm run preview`.
 - `.specify/memory/constitution.md` — constitution du projet (6 articles).
 - `specs/001-devportal-platform-engineering/` — spec, plan, research, data-model, quickstart, tasks et contrats UI.
 
+## Workflow Git Flow
+
+| Branche | Rôle |
+|---|---|
+| `main` | Branche de production — état stable, alignée avec les releases |
+| `develop` | Branche d'intégration — point de découpe des fonctionnalités |
+| `feature/*` | Branches de fonctionnalité, créées depuis `develop`, fusionnées dans `develop` |
+
+Convention de commits : [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`…). Détails dans [CONTRIBUTING.md](CONTRIBUTING.md).
+
 > Prototype de démonstration : toutes les actions sont simulées côté client ; l'état est réinitialisé au rechargement de la page (bouton « Réinitialiser la démo » dans la sidebar).
