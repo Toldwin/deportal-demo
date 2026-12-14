@@ -5,6 +5,7 @@ import { ComponentsPage } from './pages/ComponentsPage'
 import { CockpitPage } from './pages/CockpitPage'
 import { EnvironmentsPage } from './pages/EnvironmentsPage'
 import { DeploymentsPage } from './pages/DeploymentsPage'
+import { ScoringPage } from './pages/ScoringPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/component-cockpit" element={<CockpitPage />} />
         <Route path="/environments" element={<EnvironmentsPage />} />
         <Route path="/deployments" element={<DeploymentsPage />} />
+        <Route path="/scoring" element={<ScoringPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

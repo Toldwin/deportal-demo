@@ -47,12 +47,13 @@ Invariants :
 | `/component-cockpit` | protégé | `activeComponent !== null` |
 | `/environments` | libre | projet actif requis |
 | `/deployments` | libre | projet actif requis |
+| `/scoring` | libre | projet actif requis (sinon état vide) |
 | `/` | redirection | vers `/projects` |
 | `*` | libre | page 404 avec retour au catalogue |
 
 Le lien Cockpit de la sidebar est rendu non navigable (`aria-disabled="true"`,
 `tabIndex={-1}`) et affiche un tooltip : « Sélectionnez d'abord un composant dans
-l'onglet Composants ». L'entrée Environnements reste toujours navigable.
+l'onglet Composants ». Les entrées Environnements et Scoring Projet restent toujours navigables.
 
 ## 3. Actions et feedback
 
@@ -165,7 +166,22 @@ Liens rapides et contenus de prévisualisation :
 - Promotion : source REC, cible PROD ; diff généré à partir des versions et des
   ressources ; succès affiche un identifiant de MR mocké `!42x`.
 
-## 9. Critères d'ergonomie
+## 9. Page Scoring Projet — contrat radar
+
+- Source de vérité : `computeProjectScoring(activeProject)` — dérivation à l'affichage, aucune
+  mutation de state ; changer de projet actif recalcule le radar et les preuves.
+- Six axes notés de 1 à 5 (pas de 0,5) ; notation française (`3,5/5`) dans les libellés ; radar
+  chart SVG maison gradué 1–5, sans bibliothèque externe.
+- Section A : radar + indice global (moyenne pondérée des axes) et verdict qualifié.
+- Section B : une carte par axe avec note, explication et preuves sourcées — badge « Portail »
+  (cyan, dérivé du contexte projet) ou « MCP » (violet, exemple à brancher).
+- Carte dépendant de sources non connectées : footer « Information à définir via sources MCP ».
+- La mention du chart unifié et sa pénalité de dérive (`v3.1.0` obsolète face à `v3.2.0`) sont
+  lues sur la version projet (`gitops.chartVersion`, portée par le projet) dans l'axe
+  Industrialisation & DevSecOps.
+- État vide (aucun projet actif) : CTA « Choisir un projet » vers `/projects`.
+
+## 10. Critères d'ergonomie
 
 - Chaque page possède un `h1` unique et une description.
 - Les actions destructrices ou irréversibles sont absentes (prototype).

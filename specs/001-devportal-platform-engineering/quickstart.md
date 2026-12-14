@@ -70,11 +70,22 @@ npm run preview
    à `Progressing` puis `Synced`.
 5. Cliquer sur **Promouvoir REC → PROD**, inspecter le diff YAML et créer la MR.
 
-### 6. Verrouillage
+### 6. Scoring Projet
+
+1. Ouvrir « Scoring Projet » (entrée n° 6) sans sélectionner de composant : la page est portée
+   par le projet et affiche le radar chart des six axes notés de 1 à 5 avec l'indice global.
+2. Parcourir les cartes d'axes : chaque preuve porte un badge « Portail » (cyan, dérivée du
+   contexte) ou « MCP » (violet, exemple en attente de branchement).
+3. Repérer les badges « MCP » : ce sont des exemples crédibles en attente de branchement, signalés
+   par le footer « Information à définir via sources MCP » sous la carte concernée.
+4. Changer de projet actif depuis la barre supérieure : radar, indice global et preuves se
+   recalculent sans rechargement.
+
+### 7. Verrouillage
 
 1. Désélectionner le composant via le bouton X de la barre supérieure.
 2. Observer le cadenas et le tooltip de la sidebar (Cockpit uniquement), puis l'état
-   verrouillé de `/component-cockpit` ; `/environments` reste accessible.
+   verrouillé de `/component-cockpit` ; `/environments` et `/scoring` restent accessibles.
 3. Revenir sur `/components` pour sélectionner un autre composant.
 
 ## Scénarios de vérification
@@ -92,6 +103,7 @@ npm run preview
 | 9 | Chart | `v3.2.0` recommandé, YAML enrichi |
 | 10 | Promotion | Modale diff, succès MR GitOps |
 | 11 | Environnements | Matrice projet sans composant actif, alerte REC conservée, copie d'URL avec toast, probes/Vault dérivés |
+| 12 | Scoring | Radar six axes 1–5 recalculé au changement de projet ; badges Portail/MCP et footers MCP présents |
 
 ## Réinitialisation
 

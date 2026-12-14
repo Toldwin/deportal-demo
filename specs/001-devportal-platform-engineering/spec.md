@@ -146,6 +146,31 @@ d'accès et vérifier les probes et secrets Vault par cible.
 5. **Étant donné** un projet sans composant, **quand** j'ouvre `/environments`, **alors** un
    état vide avec CTA vers les composants s'affiche.
 
+### User Story 6 — Scorer la maturité d'un projet (Priorité : P2)
+
+En tant que tech lead ou platform engineer, je veux une vue de scoring sur six axes de
+maturité du projet actif — radar chart noté de 1 à 5 puis preuves concrètes par axe — afin de
+situer les forces et dérives sans outil externe. La section est portée par le projet : elle se
+dérive à l'affichage du contexte actif, sans mutation de state ni sourcing MCP (les preuves
+MCP sont des exemples crédibles en attente de branchement).
+
+**Test indépendant** : ouvrir `/scoring` depuis `paiement-core`, lire le radar et l'indice global,
+parcourir les six cartes d'axes et vérifier que chaque preuve est sourcée « Portail » (dérivée du
+contexte projet) ou « MCP » (exemple à brancher), puis changer de projet actif.
+
+**Scénarios d'acceptation** :
+
+1. **Étant donné** un projet actif, **quand** j'ouvre `/scoring`, **alors** la Section A affiche le
+   radar chart SVG des six axes gradués 1 à 5 (notation française `3,5/5`), l'indice global et son
+   verdict (« À consolider », etc.).
+2. **Quand** je consulte la Section B, **alors** chaque axe propose sa note, son explication et au
+   moins une preuve concrète avec badge de source : « Portail » (cyan) dérivée du contexte projet ou
+   « MCP » (violet) en attente de branchement.
+3. **Quand** un axe dépend de sources non connectées, **alors** la carte affiche le footer
+   « Information à définir via sources MCP » avec des exemples crédibles représentatifs.
+4. **Étant donné** aucun projet actif, **quand** j'ouvre `/scoring`, **alors** l'état vide propose
+   « Choisir un projet » menant à `/projects`.
+
 ### Cas limites
 
 - Un nouveau projet ne possède aucun composant : `/components` affiche un état
@@ -163,9 +188,9 @@ d'accès et vérifier les probes et secrets Vault par cible.
 - **FR-001** : Une barre supérieure persistante affiche le logo/titre, le
   sélecteur de projet actif, l'indicateur de composant actif (avec désélection),
   et le badge cluster `PFSv2 - Toulouse`.
-- **FR-002** : Un menu latéral propose les cinq sections numérotées ; le Cockpit est
-  verrouillé et doté d'un tooltip tant qu'aucun composant n'est actif. La page
-  Environnements, portée par le projet, reste toujours navigable.
+- **FR-002** : Un menu latéral propose les six sections numérotées ; le Cockpit est
+  verrouillé et doté d'un tooltip tant qu'aucun composant n'est actif. Les pages
+  Environnements et Scoring Projet, portées par le projet, restent toujours navigables.
 - **FR-003** : `/projects` liste les projets sous forme de cartes activables et
   propose un formulaire de création.
 - **FR-004** : Le formulaire projet contient nom, squad, responsable, criticité,
@@ -208,6 +233,12 @@ d'accès et vérifier les probes et secrets Vault par cible.
   d'accès `https://{composant}.{env}.pfsv2.internal`, le namespace, les probes
   liveness/readiness et le chemin du secret Vault ; l'URL est copiable dans le presse-papiers
   avec retour toast.
+- **FR-022** : La page Scoring Projet dresse la maturité du projet actif sur six axes notés de
+  1 à 5 (radar chart SVG, notation française) ; elle calcule un indice global et son verdict, puis
+  détaille chaque axe par des preuves concrètes sourcées « Portail » (dérivées du contexte projet)
+  ou « MCP » (exemples en attente de branchement, signalés par le footer
+  « Information à définir via sources MCP »). Le scoring est dérivé à l'affichage
+  (`computeProjectScoring`) sans mutation de state.
 
 ### Entités clés
 
@@ -221,12 +252,14 @@ d'accès et vérifier les probes et secrets Vault par cible.
 - **CVE** : identifiant, sévérité, CVSS, package, couche, versions, état MR.
 - **Configuration GitOps** : dépôt, chart, values par environnement, statut de
   synchronisation, diff de promotion.
+- **Scoring** : six axes de maturité notés de 1 à 5, indice global et verdict ; preuves
+  typées `portail` (contexte projet) ou `mcp` (à brancher), dérivées à l'affichage.
 
 ## Critères de succès
 
 - **SC-001** : Un utilisateur peut provisionner un projet complet en moins de
   60 secondes de manipulation.
-- **SC-002** : 100 % des cinq pages sont accessibles depuis la navigation et
+- **SC-002** : 100 % des six pages sont accessibles depuis la navigation et
   tous les CTA principaux produisent un effet observable.
 - **SC-003** : Les cinq composants du jeu de données par défaut sont présents et
   le Cockpit d'`api-encaissement` expose 2 non-conformités et 2 CVE.
@@ -235,6 +268,9 @@ d'accès et vérifier les probes et secrets Vault par cible.
   désélection) sans rechargement ; la page Environnements reste accessible sans composant
   actif.
 - **SC-006** : Aucune action de l'interface ne déclenche d'erreur console.
+- **SC-007** : Le scoring se recalcule sans mutation de state : changer de projet actif met à jour
+  le radar et les preuves ; sans projet actif, `/scoring` affiche un état vide avec CTA
+  « Choisir un projet » vers `/projects`.
 
 ## Hors périmètre
 

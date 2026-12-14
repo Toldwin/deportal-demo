@@ -62,6 +62,11 @@
 - [x] T035 [US5] Créer `src/lib/environments.ts` (URL d'accès, namespace, probes et chemin Vault dérivés), la page `EnvironmentsPage` avec copie d'URL presse-papiers et tuiles Observabilité
 - [x] T036 [US5] Convertir `/environments` à la portée projet : retirer le verrou composant (sidebar + garde), matrice composants × environnements dans la Section A, table Accès & santé par cible, Section C par composant ; retouches des specs (spec.md US5/FR-002/FR-011/FR-021/SC-005, ui-contracts, quickstart)
 
+## Phase 9 — Scoring Projet (US6)
+
+- [x] T037 [US6] Créer `src/lib/scoring.ts` : dérivation à l'affichage du scoring projet (`computeProjectScoring`) sur six axes notés 1–5 (Obsolescence & Sécurité, Modularité & Architecture, Robustesse & Conformité, Industrialisation & DevSecOps, Compétences & Vélocité, Efficience & Sobriété), indice global et verdict ; preuves typées `portail`/`mcp`, pénalité chart recalibrée sur la version projet (`gitops.chartVersion`)
+- [x] T038 [US6] Créer le radar chart SVG maison `RadarChart.tsx` (graduations 1–5, notation française) et la page `ScoringPage` : Section A radar + indice global, Section B cartes d'axes avec badges de source Portail/MCP et footers « Information à définir via sources MCP » ; câblage route `/scoring` + sidebar n° 6 déverrouillée ; retouches des specs (spec.md US6/FR-022/SC-007, ui-contracts, quickstart)
+
 ## Dependencies
 
 - Phase 2 dépend de Phase 1.
@@ -70,6 +75,7 @@
 - US3 dépend de US2 pour la sélection.
 - US4 dépend des fondations et du projet actif ; peut être testée en parallèle de US3.
 - US5 dépend du projet actif (portée projet, aucun composant requis) ; Phase 8 succède à la Finition.
+- US6 dépend du projet actif comme US5 (scoring dérivé de l'affichage) ; Phase 9 succède à Phase 8.
 - Finition après toutes les stories (sauf Phase 8, ajout postérieure).
 
 ## Parallel Execution Examples
