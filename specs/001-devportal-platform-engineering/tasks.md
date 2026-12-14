@@ -67,6 +67,12 @@
 - [x] T037 [US6] Créer `src/lib/scoring.ts` : dérivation à l'affichage du scoring projet (`computeProjectScoring`) sur six axes notés 1–5 (Obsolescence & Sécurité, Modularité & Architecture, Robustesse & Conformité, Industrialisation & DevSecOps, Compétences & Vélocité, Efficience & Sobriété), indice global et verdict ; preuves typées `portail`/`mcp`, pénalité chart recalibrée sur la version projet (`gitops.chartVersion`)
 - [x] T038 [US6] Créer le radar chart SVG maison `RadarChart.tsx` (graduations 1–5, notation française) et la page `ScoringPage` : Section A radar + indice global, Section B cartes d'axes avec badges de source Portail/MCP et footers « Information à définir via sources MCP » ; câblage route `/scoring` + sidebar n° 6 déverrouillée ; retouches des specs (spec.md US6/FR-022/SC-007, ui-contracts, quickstart)
 
+## Phase 10 — Journal des Changements (US7)
+
+- [x] T039 [US7] Étendre le store : types `EventOrigin`/`ActivityKind`/`ActivityEvent`, buffer `events[]` plafonné à 200 avec `recordEvent`, instrumentation humaine/automate des mutations existantes (rollouts, MR NC/CVE, synchronisations GitOps `Progressing → Synced`, provisionnements) et re-seed via `resetDemo`
+- [x] T040 [US7] Créer le seed `createInitialActivityEvents()` (6 événements humains + 8 automatiques cohérents avec les données des composants) et les helpers de formatage (`timeLabel`, `relativeTime`)
+- [x] T041 [US7] Créer la page `ActivityPage` : deux Cards (changements humains via l'IHM puis changements automatiques), icônes colorées par nature, badges projet/composant mono, tri décroissant horodaté et états vides par section ; câblage route `/activity` + sidebar n° 7 « Journal des Changements » ; retouches des specs (spec.md US7/FR-023/SC-008, ui-contracts, quickstart)
+
 ## Dependencies
 
 - Phase 2 dépend de Phase 1.
@@ -76,7 +82,8 @@
 - US4 dépend des fondations et du projet actif ; peut être testée en parallèle de US3.
 - US5 dépend du projet actif (portée projet, aucun composant requis) ; Phase 8 succède à la Finition.
 - US6 dépend du projet actif comme US5 (scoring dérivé de l'affichage) ; Phase 9 succède à Phase 8.
-- Finition après toutes les stories (sauf Phase 8, ajout postérieure).
+- US7 dépend de l'instrumentation des mutations du store (buffer `events[]`, aucune sélection requise) ; Phase 10 succède à Phase 9.
+- Finition après toutes les stories (sauf Phases 8–10, ajouts postérieurs).
 
 ## Parallel Execution Examples
 

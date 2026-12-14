@@ -81,11 +81,23 @@ npm run preview
 4. Changer de projet actif depuis la barre supérieure : radar, indice global et preuves se
    recalculent sans rechargement.
 
-### 7. Verrouillage
+### 7. Journal des Changements
+
+1. Ouvrir « Journal des Changements » (entrée n° 7) sans sélectionner de composant : la Section A
+   liste les changements humains via l'IHM, la Section B les changements automatiques, triés du plus
+   récent au plus ancien avec horodatage relatif puis absolu.
+2. Cliquer sur **Synchroniser** un composant en `/deployments` : l'événement humain « Synchronisation
+   ArgoCD déclenchée » apparaît en tête de Section A puis — à `Synced` (~2 s) — l'événement
+   automatique « Synchronisation terminée » en tête de Section B.
+3. Filtrer par projet : le compteur passe à « N / M événements affichés » et la liste des composants
+   se restreint au projet ; le filtre composant affinerait croisé sur l'événement cible.
+
+### 8. Verrouillage
 
 1. Désélectionner le composant via le bouton X de la barre supérieure.
 2. Observer le cadenas et le tooltip de la sidebar (Cockpit uniquement), puis l'état
-   verrouillé de `/component-cockpit` ; `/environments` et `/scoring` restent accessibles.
+   verrouillé de `/component-cockpit` ; `/environments`, `/scoring` et le journal des changements
+   restent accessibles.
 3. Revenir sur `/components` pour sélectionner un autre composant.
 
 ## Scénarios de vérification
@@ -104,6 +116,7 @@ npm run preview
 | 10 | Promotion | Modale diff, succès MR GitOps |
 | 11 | Environnements | Matrice projet sans composant actif, alerte REC conservée, copie d'URL avec toast, probes/Vault dérivés |
 | 12 | Scoring | Radar six axes 1–5 recalculé au changement de projet ; badges Portail/MCP et footers MCP présents |
+| 13 | Journal | Événements humains/automates instrumentés (clic Synchroniser → Section A puis Section B) ; filtres projet/composant restitués par le compteur |
 
 ## Réinitialisation
 
@@ -116,6 +129,6 @@ chose sans recharger.
 - **Polices non chargées** : des piles de secours système sont utilisées ;
   l'interface reste lisible hors ligne.
 - **Accès direct à `/component-cockpit`** : sans composant actif, un état verrouillé
-  s'affiche avec un CTA vers `/components`. `/environments` est accessible quelle que
-  soit la sélection (portée projet).
+  s'affiche avec un CTA vers `/components`. `/environments`, `/scoring` et `/activity` sont
+  accessibles quelle que soit la sélection (portée projet ou journal global).
 - **Port occupé** : lancer `npm run dev -- --port 5174`.
